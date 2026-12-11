@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "bilibili-time-manager",
-  "description": "Help users use Station \"bilibili.com\" more healthily, refuse to indulge and use it benign",
-  "version": "1.0",
+  "name": "B站时间管家",
+  "description": "限制每日 B 站使用时长；到达限额后可输入管理密码，选择档位延长当日额度。",
+  "version": "1.0.0",
   "icons": {
     "16": "images/favicon-16x16.png",
     "32": "images/favicon-32x32.png",
@@ -10,6 +10,7 @@
     "128": "images/favicon-128x128.png"
   },
   "action": {
+    "default_title": "B站时间管家",
     "default_icon": {
       "16": "images/favicon-16x16.png",
       "32": "images/favicon-32x32.png",
@@ -20,30 +21,20 @@
   },
   "content_scripts": [
     {
-      "js": [
-        "content.js"
-      ],
-      "css": [
-        "content.css"
-      ],
       "matches": [
-        "https://www.bilibili.com/*"
-      ]
+        "https://www.bilibili.com/*",
+        "https://live.bilibili.com/*",
+        "https://space.bilibili.com/*",
+        "https://t.bilibili.com/*",
+        "https://m.bilibili.com/*",
+        "https://bangumi.bilibili.com/*",
+        "https://manga.bilibili.com/*",
+        "https://bilibili.com/*"
+      ],
+      "js": ["shared.js", "content.js"],
+      "run_at": "document_start",
+      "all_frames": false
     }
   ],
-  "permissions": [
-    "storage"
-  ],
-  "host_permissions": [
-    "http://localhost/*",
-    "https://fctest.appletest.cn/*"
-  ],
-  "commands": {
-    "_execute_action": {
-      "suggested_key": {
-        "default": "Ctrl+U",
-        "mac": "Command+U"
-      }
-    }
-  }
+  "permissions": ["storage"]
 }

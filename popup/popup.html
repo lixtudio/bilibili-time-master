@@ -1,81 +1,97 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-  <link rel="stylesheet" href="./popup.css">
+  <title>B站时间管家</title>
+  <link rel="stylesheet" href="popup.css">
 </head>
-
 <body>
-  <div id="app" style="min-width: 400px;">
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>B站时间管家</span>
+      </div>
+      <span class="status-pill" id="status-pill">保护中</span>
+    </header>
 
-
-    <button class="add-data  css-button-shadow--sand">清空本地存储</button>
-
-    <ul class="time-box">
-
-    </ul>
-
-    <!-- 绑定UID -->
-    <section>
-      <h2>绑定UID</h2>
-      <div style="display: flex; justify-content: space-between; align-items: center;">
+    <section class="card stats-card">
+      <div class="stats-main">
         <div>
-          <input type="text" id="bid" placeholder="输入UID" style="height: 20px; border-radius: 4px; border-color: #aaa;">
-          <button id="bind-bid" class="css-button-shadow--sand">绑定</button>
+          <div class="stats-label">今日已使用</div>
+          <div class="stats-value" id="used-value">0 秒</div>
         </div>
-
-        <a href="https://space.bilibili.com/">UID获取</a>
-        <a
-          href="https://meeting.tencent.com/meetlog/detail/index.html?s=VsJmv2zPY4K7zv7RsXKJU5e1TErSeJ64Bphf6Bdtbfg">使用教程</a>
-        <div>
+        <div class="stats-side">
+          <div><span class="muted">当前限额</span><strong id="limit-value">1 小时</strong></div>
+          <div><span class="muted">剩余</span><strong id="remaining-value">1 小时</strong></div>
+        </div>
+      </div>
+      <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
     </section>
 
+    <section class="card setup-card" id="setup-card" hidden>
+      <h2>首次使用</h2>
+      <p class="hint">设置管理密码后，达到限额时可在 B 站页面输入密码延长额度。</p>
+      <label class="field">
+        <span>管理密码</span>
+        <input id="setup-password" type="password" minlength="4" autocomplete="new-password" placeholder="至少 4 位">
+      </label>
+      <label class="field">
+        <span>确认密码</span>
+        <input id="setup-password-confirm" type="password" minlength="4" autocomplete="new-password" placeholder="再输入一次">
+      </label>
+      <label class="field">
+        <span>每日限额（分钟）</span>
+        <input id="setup-limit" type="number" min="1" max="1440" step="1" value="60">
+      </label>
+      <button id="setup-save" class="primary" type="button">完成设置</button>
+      <p class="message" id="setup-message"></p>
+    </section>
 
-    <div class="more">
-
-
-      <hr>
-
-      <div style="display: flex;justify-content: space-between;font-size: 15px;">
-        <div id="average">
-          本周平均时长: x小时
-        </div>
-        <div class="time-area" style="display: flex;">
-            <div id="previous" class="arrow left"> &lt; </div>
-            <div id="today-dom" class="time">2023-xx-xx, 星期x</div>
-            <div id="next" class="arrow right"> &gt; </div>
-        </div>
-        </div>
-        <div>
-          <canvas id="myChart"></canvas>
-        </div>
-
-        <hr>
-
-        <section>
-          <h2>每日限额</h2>
-          <div>
-            <input type="time" id="limit" value="00:01">
-            <button id="set-limit" class="css-button-shadow--sand">设置</button>
-            <div>
-        </section>
-
+    <section class="card" id="limit-card">
+      <h2>每日限额</h2>
+      <div class="inline-form">
+        <input id="limit-minutes" type="number" min="1" max="1440" step="1">
+        <span class="unit">分钟</span>
+        <input id="limit-password" type="password" autocomplete="current-password" placeholder="管理密码">
+        <button id="limit-save" class="primary" type="button">保存</button>
       </div>
+      <p class="message" id="limit-message"></p>
+      <p class="hint">修改限额需要管理密码。若今日已用时长超过新限额，B 站页面会立即被拦截。</p>
+    </section>
 
-    </div>
+    <section class="card">
+      <h2>今日延长记录</h2>
+      <ul id="extension-list" class="extension-list">
+        <li class="empty">今天还没有延长记录</li>
+      </ul>
+    </section>
 
-    <script src="./lib/dayjs.min.js"></script>
-    <script src="./lib/isBetween.js"></script>
-    <script src="./lib/duration.js"></script>
-    <script src="./common.js" type="module"></script>
-    <script src="./lib/chart.js"></script>
-    <script src="./popup.js" type="module"></script>
-    <script src="./chart.js" type="module"></script>
+    <section class="card">
+      <h2>近 7 天使用</h2>
+      <div id="chart" class="chart"></div>
+    </section>
 
+    <section class="card" id="password-card">
+      <h2>管理密码</h2>
+      <div class="password-grid">
+        <input id="old-password" type="password" autocomplete="current-password" placeholder="当前密码">
+        <input id="new-password" type="password" autocomplete="new-password" placeholder="新密码（至少 4 位）">
+        <input id="new-password-confirm" type="password" autocomplete="new-password" placeholder="确认新密码">
+        <button id="password-save" class="primary" type="button">修改密码</button>
+      </div>
+      <p class="message" id="password-message"></p>
+      <hr>
+      <p class="hint">忘记密码时，只能清空扩展数据后重新开始（相当于重装）。</p>
+      <button id="reset-data" class="danger" type="button">清空全部数据</button>
+      <p class="message" id="reset-message"></p>
+    </section>
+
+    <footer class="footer">达到限额后，在 B 站页面输入密码即可选择延长档位。</footer>
+  </div>
+
+  <script src="../shared.js"></script>
+  <script src="popup.js"></script>
 </body>
-
 </html>
