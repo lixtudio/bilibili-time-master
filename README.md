@@ -2,7 +2,7 @@
 
 在 Edge 上限制每天使用 B 站（bilibili.com）的时长。达到每日限额后，B 站页面会被拦截；输入管理密码后，可以选择档位延长**当天**的额度。
 
-本项目基于 `bilibili-time-master` 重写，保留了图标和扩展的基本形态，去掉了原项目的远端服务器、UID 绑定和账号体系，全部数据保存在浏览器本地。
+本项目基于上游项目 [edwin2jiang/bilibili-time-master](https://github.com/edwin2jiang/bilibili-time-master) 重写，保留了图标和扩展的基本形态，去掉了原项目的远端服务器、UID 绑定和账号体系，全部数据保存在浏览器本地。
 
 ## 功能
 
